@@ -1,0 +1,67 @@
+/**
+ * Design Tokens — Shree Saadhana Group of Companies
+ * Precision Ribbon Architecture
+ */
+
+:root {
+  /* Core Brand Palette */
+  --color-green-primary: #176747;
+  --color-green-forest: #0B382A;
+  --color-obsidian: #111A16;
+  --color-obsidian-elevated: #17231E;
+  --color-gold: #D9A520;
+  --color-gold-soft: #E5BA48;
+  --color-ivory: #F5F4EF;
+  --color-ivory-warm: #ECEAE1;
+  --color-white: #FFFFFF;
+
+  /* Semantic Text Colors (High-Contrast Tinted Neutrals) */
+  --text-on-dark: #F5F4EF;
+  --text-on-dark-muted: rgba(245, 244, 239, 0.78);
+  --text-on-dark-subtle: rgba(245, 244, 239, 0.56);
+  --text-on-light: #111A16;
+  --text-on-light-muted: #3A4D44;
+  --text-on-light-subtle: #5B6E64;
+
+  /* Architectural Borders & Hairlines */
+  --border-dark: rgba(245, 244, 239, 0.14);
+  --border-dark-strong: rgba(245, 244, 239, 0.28);
+  --border-light: rgba(11, 56, 42, 0.14);
+  --border-light-strong: rgba(11, 56, 42, 0.30);
+  --border-gold: rgba(217, 165, 32, 0.55);
+
+  /* Typography */
+  --font-display: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Fluid Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --text-lead: clamp(1.125rem, 1.02rem + 0.48vw, 1.375rem);
+  --text-h3: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --text-h2: clamp(2rem, 1.45rem + 2.2vw, 3.5rem);
+  --text-h1: clamp(2.5rem, 1.6rem + 3.6vw, 5.25rem);
+  --text-hero: clamp(2.65rem, 1.7rem + 4vw, 5.75rem);
+
+  /* Layout & Spacing */
+  --container-max: 1380px;
+  --container-pad: clamp(1.25rem, 3vw, 3.25rem);
+  --section-pad: clamp(4.5rem, 8vw, 8.5rem);
+  --header-height: 82px;
+  --radius-sharp: 2px;
+  --radius-sm: 4px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 220ms;
+  --dur-mid: 420ms;
+  --dur-slow: 750ms;
+
+  /* Layering */
+  --z-header: 200;
+  --z-mega: 210;
+  --z-overlay: 400;
+  --z-intro: 900;
+  --z-cursor: 950;
+}

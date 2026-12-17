@@ -1,0 +1,63 @@
+# ==============================================================================
+# SHREE SAADHANA GROUP OF COMPANIES — APACHE / CPANEL CONFIGURATION
+# ==============================================================================
+
+Options -Indexes
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Block direct web access to sensitive configuration, database, and log directories
+  RewriteRule ^(\.env|\.env\.example|\.git|\.gsd|\.impeccable|config/|database/|includes/|uploads/) - [F,L]
+
+  # Strip trailing index.php for cleaner canonical URLs (GET only)
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php[\s?] [NC]
+  RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L]
+
+  # Serve clean /sitemap.xml via dynamic sitemap generator
+  RewriteRule ^sitemap\.xml$ sitemap.xml.php [L]
+
+  # Dynamic routing for future divisions added to config/divisions.php (5th, 6th, etc.)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^([a-z0-9-]+)/?$ businesses/division.php?slug=$1 [L,QSA]
+</IfModule>
+
+# Custom 404 Handler
+ErrorDocument 404 /404.php
+
+# Protect Sensitive Files in Apache 2.4+
+<FilesMatch "^(\.env|\.env\.example|\.htaccess|router\.php|PRODUCT\.md|DESIGN\.md)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+# Gzip Compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml application/xml
+</IfModule>
+
+# Browser Caching Headers
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# Security Headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>

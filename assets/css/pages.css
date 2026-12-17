@@ -1,0 +1,221 @@
+/**
+ * Dedicated Subpage Styles (Divisions, About, Contact, 404)
+ * Shree Saadhana Group of Companies
+ */
+
+.page-hero {
+  position: relative;
+  min-height: 62svh;
+  display: flex;
+  align-items: flex-end;
+  background: var(--color-green-forest);
+  color: var(--color-ivory);
+  padding-top: calc(var(--header-height) + 3.5rem);
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+  overflow: hidden;
+}
+
+.page-hero--ivory {
+  min-height: auto;
+  background: var(--color-ivory);
+  color: var(--color-obsidian);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.page-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.page-hero__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.page-electronics .page-hero__bg img {
+  object-position: center 22%;
+}
+
+.page-hero__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(17, 26, 22, 0.60) 0%, rgba(11, 56, 42, 0.94) 100%);
+}
+
+.page-hero__content {
+  position: relative;
+  z-index: 2;
+  max-width: 860px;
+}
+
+.page-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-hero__title {
+  font-size: var(--text-h1);
+  color: var(--color-white);
+  margin-bottom: 1rem;
+}
+
+.page-hero--ivory .page-hero__title {
+  color: var(--color-green-forest);
+}
+
+.page-hero__lead {
+  font-size: var(--text-lead);
+  color: var(--text-on-dark-muted);
+}
+
+.page-hero--ivory .page-hero__lead {
+  color: var(--text-on-light-muted);
+}
+
+.page-band {
+  padding-block: var(--section-pad);
+}
+
+.page-band--ivory {
+  background: var(--color-ivory);
+  color: var(--color-obsidian);
+}
+
+.page-band--obsidian {
+  background: var(--color-obsidian);
+  color: var(--color-ivory);
+}
+
+.page-band--forest {
+  background: var(--color-green-forest);
+  color: var(--color-ivory);
+}
+
+.editorial-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.editorial-split__heading {
+  font-size: var(--text-h2);
+  margin-bottom: 1.25rem;
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+.pillar-block {
+  padding: 2rem;
+  border: 1px solid var(--border-light);
+  border-top: 3px solid var(--color-gold);
+  background: var(--color-white);
+}
+
+.page-band--obsidian .pillar-block {
+  background: var(--color-obsidian-elevated);
+  border-color: var(--border-dark);
+  border-top-color: var(--color-gold);
+}
+
+.pillar-block__title {
+  font-size: 1.22rem;
+  margin-bottom: 0.7rem;
+}
+
+.scope-tags {
+  list-style: none;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.scope-tags li {
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--border-light-strong);
+  background: var(--color-white);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--color-green-forest);
+}
+
+.venture-notice {
+  margin-top: 2rem;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid rgba(217, 165, 32, 0.45);
+  background: rgba(217, 165, 32, 0.12);
+  font-size: 0.94rem;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.service-panel {
+  padding: 2rem;
+  border: 1px solid var(--border-dark);
+  background: var(--color-obsidian-elevated);
+}
+
+.service-panel__title {
+  font-size: 1.24rem;
+  color: var(--color-gold);
+  margin-bottom: 0.65rem;
+}
+
+.service-panel__detail {
+  color: var(--text-on-dark-muted);
+}
+
+/* 404 Page */
+.error-404 {
+  min-height: 75svh;
+  display: flex;
+  align-items: center;
+  background: var(--color-obsidian);
+  color: var(--color-ivory);
+  padding-block: calc(var(--header-height) + 4rem) 5rem;
+}
+
+.error-404__code {
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 12vw, 8.5rem);
+  font-weight: 800;
+  color: var(--color-gold);
+  line-height: 0.95;
+  margin-bottom: 1rem;
+}
+
+.error-404__title {
+  font-size: var(--text-h2);
+  color: var(--color-white);
+  margin-bottom: 1rem;
+}
+
+.error-404__desc {
+  color: var(--text-on-dark-muted);
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 900px) {
+  .editorial-split,
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+}
