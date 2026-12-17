@@ -12,28 +12,61 @@ if (!defined('SAADHANA_BOOTSTRAPPED')) {
 $config = require __DIR__ . '/../config/config.php';
 $divisions = require __DIR__ . '/../config/divisions.php';
 
-// Security headers for HTML responses (API endpoints override Content-Type as needed)
+/**
+ * Generate / retrieve per-request CSP nonce.
+ */
+function csp_nonce(): string
+{
+    static $nonce = null;
+    if ($nonce === null) {
+        $nonce = base64_encode(random_bytes(16));
+    }
+    return $nonce;
+}
+
+// Security headers (skip for XML/text responses if overridden before bootstrap or checked by caller)
 if (!headers_sent()) {
+    $nonce = csp_nonce();
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: SAMEORIGIN');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header(
+        "Content-Security-Policy: default-src 'self'; "
+        . "script-src 'self' 'nonce-{$nonce}'; "
+        . "style-src 'self' 'unsafe-inline'; "
+        . "img-src 'self' data:; "
+        . "font-src 'self'; "
+        . "connect-src 'self'; "
+        . "frame-ancestors 'self'; "
+        . "base-uri 'self'; "
+        . "form-action 'self';"
+    );
 }
 
-// Start secure session
-if (session_status() === PHP_SESSION_NONE) {
-    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443);
+/**
+ * Start session lazily only on pages/endpoints that require CSRF or session state.
+ */
+function saadhana_ensure_session(): void
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443);
 
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => '/',
-        'domain'   => '',
-        'secure'   => $isHttps,
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
-    session_start();
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path'     => '/',
+            'domain'   => '',
+            'secure'   => $isHttps,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+        session_start();
+    }
+}
+
+if (!empty($needsSession)) {
+    saadhana_ensure_session();
 }
 
 /**
@@ -99,10 +132,11 @@ function current_path(): string
 }
 
 /**
- * Generate / retrieve session CSRF token.
+ * Generate / retrieve session CSRF token (lazy-starts session).
  */
 function csrf_token(): string
 {
+    saadhana_ensure_session();
     if (empty($_SESSION['saadhana_csrf']) || !is_string($_SESSION['saadhana_csrf'])) {
         $_SESSION['saadhana_csrf'] = bin2hex(random_bytes(32));
     }
@@ -113,10 +147,25 @@ function csrf_token(): string
 }
 
 /**
+ * Issue a fresh server-signed timing token for the enquiry form.
+ */
+function form_timing_token(): string
+{
+    saadhana_ensure_session();
+    $ts = time();
+    if (empty($_SESSION['saadhana_form_secret']) || !is_string($_SESSION['saadhana_form_secret'])) {
+        $_SESSION['saadhana_form_secret'] = bin2hex(random_bytes(16));
+    }
+    $sig = hash_hmac('sha256', (string) $ts, $_SESSION['saadhana_form_secret']);
+    return $ts . '.' . $sig;
+}
+
+/**
  * Verify submitted CSRF token in constant time.
  */
 function verify_csrf(?string $submitted): bool
 {
+    saadhana_ensure_session();
     if (empty($_SESSION['saadhana_csrf']) || !is_string($submitted) || $submitted === '') {
         return false;
     }
@@ -148,27 +197,37 @@ function get_enquiry_categories(): array
 }
 
 /**
- * Render an image with optional WebP <picture> wrapper and zero layout shift attributes.
+ * Render an image with WebP <picture> wrapper, responsive srcset support, and universal JPEG/PNG fallback.
  */
 function render_picture(
-    string $webpOrPath,
+    string $webpPath,
     string $fallbackPath,
     string $alt,
     string $class = '',
     int $width = 0,
     int $height = 0,
     bool $lazy = true,
-    string $extraAttrs = ''
+    string $extraAttrs = '',
+    string $webp960Path = '',
+    string $sizes = '(max-width: 900px) 100vw, 1344px'
 ): string {
     $dimAttrs = ($width > 0 && $height > 0) ? sprintf(' width="%d" height="%d"', $width, $height) : '';
     $loadAttr = $lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high" decoding="async"';
     $clsAttr = $class !== '' ? ' class="' . e($class) . '"' : '';
-    $webpSrc = e(asset($webpOrPath));
+    $webpSrc = e(asset($webpPath));
     $fbSrc = e(asset($fallbackPath));
     $altEsc = e($alt);
 
+    if ($webp960Path !== '') {
+        $w960 = e(asset($webp960Path));
+        $sizesEsc = e($sizes);
+        $sourceTag = "  <source srcset=\"{$w960} 960w, {$webpSrc} 1344w\" sizes=\"{$sizesEsc}\" type=\"image/webp\">";
+    } else {
+        $sourceTag = "  <source srcset=\"{$webpSrc}\" type=\"image/webp\">";
+    }
+
     return "<picture>\n"
-        . "  <source srcset=\"{$webpSrc}\" type=\"image/webp\">\n"
+        . $sourceTag . "\n"
         . "  <img src=\"{$fbSrc}\" alt=\"{$altEsc}\"{$clsAttr}{$dimAttrs}{$loadAttr} {$extraAttrs}>\n"
         . "</picture>";
 }

@@ -1,11 +1,11 @@
 <?php
 /**
  * Homepage — SHREE SAADHANA GROUP OF COMPANIES
- * Cinematic 8-Chapter Scroll Experience + Custom Opening Brand Animation
  */
 
 declare(strict_types=1);
 
+$needsSession = true;
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/brand-mark.php';
 
@@ -22,18 +22,22 @@ $orgSchema = [
     'name'     => 'Shree Saadhana Group of Companies',
     'url'      => canonical_url('/'),
     'logo'     => canonical_url('/assets/images/brand/saadhana-logo-white-bg.png'),
-    'foundingDate' => '2015',
-    'founder'  => [
-        '@type' => 'Person',
-        'name'  => 'Mr. Kumar D',
-    ],
-    'address' => [
-        '@type'           => 'PostalAddress',
-        'streetAddress'   => 'Plot No. 431/A/90, Behind SBI Bank, Hebbal Industrial Estate',
-        'addressLocality' => 'Mysuru',
-        'addressRegion'   => 'Karnataka',
-        'postalCode'      => '570016',
-        'addressCountry'  => 'IN',
+    'subOrganization' => [
+        '@type'        => 'Organization',
+        'name'         => 'Shree Saadhana Technology',
+        'foundingDate' => '2015',
+        'founder'      => [
+            '@type' => 'Person',
+            'name'  => 'Mr. Kumar D',
+        ],
+        'address' => [
+            '@type'           => 'PostalAddress',
+            'streetAddress'   => '431/A/90, Behind SBI Bank, Hebbal Industrial Estate',
+            'addressLocality' => 'Mysuru',
+            'addressRegion'   => 'Karnataka',
+            'postalCode'      => '570016',
+            'addressCountry'  => 'IN',
+        ],
     ],
 ];
 $extraJsonLd = json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -76,32 +80,29 @@ $foundationValues = [
     ],
     [
         'name' => 'Customer commitment',
-        'desc' => 'Timely delivery, responsive technical support, and enduring industrial relationships built over a decade in Mysuru.',
+        'desc' => 'Timely delivery, responsive technical support, and enduring industrial relationships built in Mysuru since 2015.',
     ],
 ];
 
 require __DIR__ . '/includes/header.php';
 ?>
 
-<!-- ======================================================================
-     OPENING BRAND INTRODUCTION (Ivory Canvas -> Ribbon S -> Group Lockup)
-     ====================================================================== -->
-<section class="brand-intro" id="brand-intro" hidden aria-label="Shree Saadhana Brand Introduction">
+<section class="brand-intro" id="brand-intro" role="dialog" aria-modal="true" aria-label="Shree Saadhana Brand Introduction" hidden>
   <button type="button" class="brand-intro__skip" id="brand-intro-skip">Skip Intro</button>
   <div class="brand-intro__stage">
     <div class="brand-intro__emblem">
       <?= render_ribbon_svg('brand-intro__svg', false, 'intro-ribbon-svg') ?>
-    </div>
-    <div class="brand-intro__wordmark-wrap">
-      <?= render_picture(
-          '/assets/images/brand/saadhana-wordmark.webp',
-          '/assets/images/brand/saadhana-wordmark.png',
-          'saadhana tech wordmark',
-          'brand-intro__wordmark-img',
-          715,
-          123,
-          false
-      ) ?>
+      <div class="brand-intro__original-overlay" aria-hidden="true">
+        <?= render_picture(
+            '/assets/images/brand/saadhana-logo-white-bg.webp',
+            '/assets/images/brand/saadhana-logo-white-bg.png',
+            'Shree Saadhana Technology original logo',
+            'brand-intro__original-img',
+            715,
+            524,
+            false
+        ) ?>
+      </div>
     </div>
     <div class="brand-intro__parent-lockup">
       <div class="brand-intro__parent-line" aria-hidden="true"></div>
@@ -115,9 +116,6 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<!-- ======================================================================
-     SECTION 01 — CINEMATIC HERO
-     ====================================================================== -->
 <section class="hero-chapter" id="hero" data-header-surface="transparent-dark">
   <div class="hero-chapter__media">
     <?= render_picture(
@@ -127,7 +125,10 @@ require __DIR__ . '/includes/header.php';
         'hero-chapter__img',
         1344,
         756,
-        false
+        false,
+        '',
+        '/assets/images/hero/hero-campus-960.webp',
+        '100vw'
     ) ?>
     <div class="hero-chapter__scrim" aria-hidden="true"></div>
   </div>
@@ -157,9 +158,6 @@ require __DIR__ . '/includes/header.php';
   </a>
 </section>
 
-<!-- ======================================================================
-     SECTION 02 — THE GROUP VISION (Pinned Storytelling)
-     ====================================================================== -->
 <section class="vision-chapter" id="our-vision" data-header-surface="dark">
   <div class="vision-chapter__stage">
     <div class="container vision-chapter__grid">
@@ -173,19 +171,19 @@ require __DIR__ . '/includes/header.php';
         <p class="vision-chapter__prompt">Shree Saadhana Vision</p>
 
         <div class="vision-statements" data-vision-statements>
-          <article class="vision-statement is-active" data-stage="0">
+          <article class="vision-statement is-active" id="vision-panel-0" role="tabpanel" aria-labelledby="vision-tab-0" data-stage="0">
             <h2 class="vision-statement__headline"><em>Growth</em> Begins With Vision.</h2>
             <p class="vision-statement__sub">Every enduring enterprise starts with a clear conviction—rooted in industrial discipline and built to evolve across generations.</p>
           </article>
-          <article class="vision-statement" data-stage="1">
+          <article class="vision-statement" id="vision-panel-1" role="tabpanel" aria-labelledby="vision-tab-1" data-stage="1">
             <h2 class="vision-statement__headline">Vision becomes <em>action</em>.</h2>
             <p class="vision-statement__sub">Since 2015 in Mysuru, electronics engineering and daily manufacturing precision have translated intent into dependable products.</p>
           </article>
-          <article class="vision-statement" data-stage="2">
+          <article class="vision-statement" id="vision-panel-2" role="tabpanel" aria-labelledby="vision-tab-2" data-stage="2">
             <h2 class="vision-statement__headline">Action creates <em>opportunity</em>.</h2>
             <p class="vision-statement__sub">Operational stability unlocks responsible expansion—extending our standards into learning, spatial development, and hospitality.</p>
           </article>
-          <article class="vision-statement" data-stage="3">
+          <article class="vision-statement" id="vision-panel-3" role="tabpanel" aria-labelledby="vision-tab-3" data-stage="3">
             <h2 class="vision-statement__headline">Opportunity builds a <em>legacy</em>.</h2>
             <p class="vision-statement__sub">Different industries united by one ribbon of integrity, measured craftsmanship, and shared human commitment.</p>
           </article>
@@ -195,20 +193,20 @@ require __DIR__ . '/includes/header.php';
           <div class="vision-stepper__line-track" aria-hidden="true">
             <div class="vision-stepper__line-fill" id="vision-line-fill"></div>
           </div>
-          <div class="vision-stepper__controls" role="tablist">
-            <button type="button" class="vision-step-btn is-active" role="tab" aria-selected="true" data-vision-step="0">
+          <div class="vision-stepper__controls" role="tablist" aria-label="Group Vision Stages">
+            <button type="button" class="vision-step-btn is-active" id="vision-tab-0" role="tab" aria-selected="true" aria-controls="vision-panel-0" data-vision-step="0">
               <span class="vision-step-btn__num">01</span>
               <span class="vision-step-btn__label">Vision</span>
             </button>
-            <button type="button" class="vision-step-btn" role="tab" aria-selected="false" data-vision-step="1">
+            <button type="button" class="vision-step-btn" id="vision-tab-1" role="tab" aria-selected="false" aria-controls="vision-panel-1" data-vision-step="1">
               <span class="vision-step-btn__num">02</span>
               <span class="vision-step-btn__label">Action</span>
             </button>
-            <button type="button" class="vision-step-btn" role="tab" aria-selected="false" data-vision-step="2">
+            <button type="button" class="vision-step-btn" id="vision-tab-2" role="tab" aria-selected="false" aria-controls="vision-panel-2" data-vision-step="2">
               <span class="vision-step-btn__num">03</span>
               <span class="vision-step-btn__label">Opportunity</span>
             </button>
-            <button type="button" class="vision-step-btn" role="tab" aria-selected="false" data-vision-step="3">
+            <button type="button" class="vision-step-btn" id="vision-tab-3" role="tab" aria-selected="false" aria-controls="vision-panel-3" data-vision-step="3">
               <span class="vision-step-btn__num">04</span>
               <span class="vision-step-btn__label">Legacy</span>
             </button>
@@ -219,9 +217,6 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<!-- ======================================================================
-     SECTION 03 — INTRODUCING THE FOUR BUSINESSES
-     ====================================================================== -->
 <section class="divisions-chapter" id="businesses-showcase" data-header-surface="ivory">
   <div class="divisions-chapter__header">
     <div class="container">
@@ -270,7 +265,6 @@ require __DIR__ . '/includes/header.php';
     <div class="container division-band__grid">
       <div class="division-band__visual">
         <?php if ($slug === 'electronics-manufacturing'): ?>
-          <!-- Authentic Multi-Specimen Manufacturing Photography from Supplied PDF -->
           <div class="electronics-specimen-collage">
             <figure class="specimen-tile specimen-tile--wide">
               <?= render_picture(
@@ -286,15 +280,15 @@ require __DIR__ . '/includes/header.php';
             </figure>
             <figure class="specimen-tile">
               <?= render_picture(
-                  '/assets/images/electronics/manufacturing-assembly-line.webp',
-                  '/assets/images/electronics/manufacturing-assembly-line.jpg',
-                  'Precision electronic PCB component assembly operations',
+                  '/assets/images/process/process-wave-soldering-machine.webp',
+                  '/assets/images/process/process-wave-soldering-machine.jpg',
+                  'Wave soldering machine process illustration',
                   '',
-                  1086,
-                  618,
+                  544,
+                  250,
                   true
               ) ?>
-              <figcaption class="specimen-tile__caption">PCB Assembly &amp; Quality Inspection</figcaption>
+              <figcaption class="specimen-tile__caption">Wave Soldering Process</figcaption>
             </figure>
             <figure class="specimen-tile">
               <?= render_picture(
@@ -306,21 +300,27 @@ require __DIR__ . '/includes/header.php';
                   382,
                   true
               ) ?>
-              <figcaption class="specimen-tile__caption">Custom Assembled PCB Batches</figcaption>
+              <figcaption class="specimen-tile__caption">PCB Assemblies</figcaption>
             </figure>
           </div>
         <?php else: ?>
-          <div class="division-band__frame">
+          <figure class="division-band__frame">
             <?= render_picture(
                 $div['cover_image'],
-                $div['cover_image_960'] ?? $div['cover_image'],
+                $div['cover_image_fallback'] ?? $div['cover_image'],
                 $div['cover_alt'],
                 'division-band__img',
                 1344,
                 756,
-                true
+                true,
+                '',
+                $div['cover_image_960'] ?? '',
+                '(max-width: 1023px) 100vw, 52vw'
             ) ?>
-          </div>
+            <?php if (!empty($div['cover_caption'])): ?>
+              <figcaption class="division-band__caption"><?= e($div['cover_caption']) ?></figcaption>
+            <?php endif; ?>
+          </figure>
         <?php endif; ?>
       </div>
 
@@ -354,9 +354,6 @@ require __DIR__ . '/includes/header.php';
   <?php endforeach; ?>
 </section>
 
-<!-- ======================================================================
-     SECTION 04 — OUR FOUNDATION
-     ====================================================================== -->
 <section class="foundation-chapter theme-ivory" id="foundation" data-header-surface="ivory">
   <div class="container">
     <div class="foundation-chapter__top">
@@ -380,21 +377,17 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<!-- ======================================================================
-     SECTION 05 — THE EXISTING BUSINESS IN DETAIL (SHREE SAADHANA TECHNOLOGY)
-     ====================================================================== -->
 <section class="electronics-detail" id="shree-saadhana-technology" data-header-surface="dark">
   <div class="container">
-    <!-- Company Overview & Documentary Verification -->
     <div class="electronics-detail__intro">
       <div>
         <span class="status-pill status-pill--operating"><?= e($electronics['status_label']) ?></span>
         <h2 class="electronics-detail__title">Shree Saadhana Technology</h2>
         <p class="electronics-detail__copy">
-          Founded in 2015 by Mr. Kumar D and situated at Hebbal Industrial Estate, Mysuru, Shree Saadhana Technology is our established electronics manufacturing enterprise—specializing in PCB design and layout, electronic component assembly, wave soldering, and rigorous quality testing for industrial and consumer power applications.
+          Founded in 2015 by Mr. Kumar D and situated at Hebbal Industrial Estate, Mysuru, Shree Saadhana Technology is our operating electronics manufacturing enterprise—specializing in PCB design and layout, electronic component assembly, wave soldering, and stage-by-stage inspection and testing.
         </p>
         <p class="electronics-detail__copy">
-          Through a disciplined semi-automatic production model that marries skilled manual assembly flexibility with wave soldering consistency and ERP-tracked workflows, the unit serves electrical equipment and industrial automation clients with customized, dependable hardware.
+          Through a balanced semi-automatic manufacturing model combining manual component placement flexibility with wave soldering consistency and ERP operational records, the unit supplies direct orders and client job-work across Mysuru and nearby industrial areas.
         </p>
 
         <div class="facts-ribbon">
@@ -410,23 +403,23 @@ require __DIR__ . '/includes/header.php';
       <div class="facility-showcase">
         <figure class="facility-showcase__primary">
           <?= render_picture(
-              '/assets/images/electronics/production-floor-facility.webp',
-              '/assets/images/electronics/production-floor-facility.jpg',
-              'Electronics production floor and assembly line equipment',
+              '/assets/images/electronics/factory-hebbal-mysuru.webp',
+              '/assets/images/electronics/factory-hebbal-mysuru.jpg',
+              'Shree Saadhana Technology manufacturing facility at Hebbal Industrial Estate, Mysuru',
               '',
-              1150,
-              626,
+              1600,
+              616,
               true
           ) ?>
           <figcaption class="facility-showcase__caption">
-            Documented production floor adopting semi-automatic wave soldering alongside skilled manual PCB assembly and ERP operational tracking.
+            Shree Saadhana Technology unit at Hebbal Industrial Estate, Mysuru (Proprietorship · Factory / Manufacturing Unit).
           </figcaption>
         </figure>
 
         <div class="facility-showcase__credentials">
           <?= render_picture(
               $electronics['certificate']['image'],
-              '/assets/images/certificates/msme-zed-bronze-certificate.jpg',
+              $electronics['certificate']['image_jpg'],
               $electronics['certificate']['alt'],
               'facility-showcase__cert-img',
               672,
@@ -437,21 +430,20 @@ require __DIR__ . '/includes/header.php';
             <h3 class="facility-showcase__cert-title"><?= e($electronics['certificate']['title']) ?></h3>
             <p class="facility-showcase__cert-meta">
               Awarded under the Ministry of MSME Sustainable (ZED) Certification Scheme to Shree Saadhana Technologies, Hebbal Industrial Estate, Mysuru.<br>
-              <strong>UDYAM:</strong> <?= e($electronics['certificate']['udyam']) ?> · <strong>Issued:</strong> <?= e($electronics['certificate']['issued']) ?>
+              <strong>UDYAM:</strong> <?= e($electronics['certificate']['udyam']) ?> · <strong>NIC:</strong> <?= e($electronics['certificate']['nic']) ?>
             </p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Dedicated 5-Product Showcase -->
     <div class="products-showcase">
       <div class="products-showcase__head">
         <div>
-          <h2 class="products-showcase__title">Documented Product Portfolio</h2>
+          <h2 class="products-showcase__title">Products &amp; Electronic Assemblies</h2>
         </div>
         <p class="products-showcase__note">
-          Genuine assemblies and power control modules manufactured at our Mysuru facility—verified directly from company engineering records.
+          Core product categories and assemblies built and supported at our Hebbal Industrial Estate unit in Mysuru.
         </p>
       </div>
 
@@ -487,44 +479,46 @@ require __DIR__ . '/includes/header.php';
       </div>
     </div>
 
-    <!-- 7-Stage Manufacturing Workflow -->
     <div class="workflow-showcase">
       <div class="workflow-showcase__head">
         <div>
-          <h2 class="workflow-showcase__title">Seven-Stage Manufacturing Workflow</h2>
+          <h2 class="workflow-showcase__title">Manufacturing &amp; Quality Workflow</h2>
         </div>
         <p class="workflow-showcase__lead">
-          Every board progresses through structured quality checkpoints—balancing manual placement versatility for custom orders with uniform wave soldering and ESD-protected delivery.
+          Each assembly moves sequentially from layout design and procurement through manual placement, wave soldering, inspection, ESD-safe packaging, and final delivery.
         </p>
       </div>
 
       <div class="workflow-sequence">
         <?php foreach ($electronics['process_steps'] as $step): ?>
-          <article class="workflow-stage">
+          <?php $hasThumb = !empty($step['image']); ?>
+          <article class="workflow-stage <?= $hasThumb ? '' : 'workflow-stage--text-only' ?>">
             <div class="workflow-stage__num"><?= e($step['step']) ?></div>
             <div>
               <h3 class="workflow-stage__title"><?= e($step['title']) ?></h3>
               <p class="workflow-stage__text"><?= e($step['text']) ?></p>
             </div>
-            <div class="workflow-stage__thumb">
-              <?= render_picture(
-                  $step['image'],
-                  str_replace('.webp', '.jpg', $step['image']),
-                  $step['title'] . ' stage at Shree Saadhana Technology',
-                  '',
-                  600,
-                  340,
-                  true
-              ) ?>
-            </div>
+            <?php if ($hasThumb): ?>
+              <div class="workflow-stage__thumb">
+                <?= render_picture(
+                    $step['image'],
+                    $step['image_jpg'],
+                    $step['image_alt'] ?: $step['title'],
+                    '',
+                    600,
+                    340,
+                    true
+                ) ?>
+              </div>
+            <?php endif; ?>
           </article>
         <?php endforeach; ?>
       </div>
 
       <div class="electronics-detail__cta-bar">
         <div>
-          <h3 class="electronics-detail__cta-title">Explore Technical Capabilities &amp; Quality Assurance</h3>
-          <p class="electronics-detail__cta-sub">Inspect full manufacturing services, process controls, and request a custom PCB assembly quote.</p>
+          <h3 class="electronics-detail__cta-title">Explore Capabilities, Vision, Quality Policy &amp; Services</h3>
+          <p class="electronics-detail__cta-sub">Inspect full manufacturing services, quality assurance methods, and request a custom PCB assembly quote.</p>
         </div>
         <a href="<?= e(url($electronics['route'])) ?>" class="btn btn--primary">Visit Electronics Division</a>
       </div>
@@ -532,9 +526,6 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<!-- ======================================================================
-     SECTION 06 — ABOUT THE GROUP
-     ====================================================================== -->
 <section class="about-group-chapter theme-ivory" id="about-group" data-header-surface="ivory">
   <div class="container about-group-chapter__grid">
     <div>
@@ -573,9 +564,6 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<!-- ======================================================================
-     SECTION 07 — FUTURE VISION ("Different Industries. Shared Ambition.")
-     ====================================================================== -->
 <section class="future-vision-chapter" id="future-vision" data-header-surface="dark">
   <div class="container">
     <div class="future-vision-chapter__head">
@@ -590,12 +578,15 @@ require __DIR__ . '/includes/header.php';
         <a href="<?= e(url($div['route'])) ?>" class="convergence-panel">
           <?= render_picture(
               $div['cover_image'],
-              $div['cover_image_960'] ?? $div['cover_image'],
+              $div['cover_image_fallback'] ?? $div['cover_image'],
               $div['cover_alt'],
               'convergence-panel__bg',
               960,
               540,
-              true
+              true,
+              '',
+              $div['cover_image_960'] ?? '',
+              '(max-width: 767px) 100vw, 25vw'
           ) ?>
           <div class="convergence-panel__content">
             <span class="convergence-panel__order"><?= e($div['order']) ?></span>
@@ -617,9 +608,6 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<!-- ======================================================================
-     SECTION 08 — CONTACT AND BUSINESS ENQUIRIES
-     ====================================================================== -->
 <section class="contact-chapter theme-ivory" id="contact-enquiries" data-header-surface="ivory">
   <div class="container">
     <?php

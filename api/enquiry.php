@@ -5,15 +5,16 @@
  * Security controls:
  *  - POST-only enforcement
  *  - Session CSRF token verification
- *  - Honeypot & minimum form fill timing guard
- *  - Per-session submission rate limiting
- *  - Strict server-side validation & sanitization
- *  - Honest SMTP delivery status (never fabricates delivery when SMTP is unconfigured)
+ *  - Honeypot & HMAC-signed form timing guard
+ *  - Dual Session + IP-hash rate limiting
+ *  - Strict server-side validation, array-input protection & sanitization
+ *  - Honest SMTP delivery status without exposing internal server terms
  *  - Optional MySQL PDO persistence
  */
 
 declare(strict_types=1);
 
+$needsSession = true;
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/Mailer.php';
 
@@ -29,7 +30,6 @@ function respond_enquiry(int $statusCode, array $payload, bool $wantsJson): void
         exit;
     }
 
-    // Standard non-JS HTML fallback response
     $ok = (bool) ($payload['ok'] ?? false);
     $msg = (string) ($payload['message'] ?? '');
     $title = $ok ? 'Enquiry Recorded' : 'Enquiry Validation Notice';
@@ -84,31 +84,58 @@ if ($honeypot !== '') {
     ], $wantsJson);
 }
 
-// 3. Minimum Fill Duration Guard (server-authoritative session + client fallback)
+// 3. Server-Signed Minimum Fill Duration Guard
 $minFill = (int) ($config['security']['min_fill_seconds'] ?? 3);
-$sessionIssuedAt = (int) ($_SESSION['saadhana_form_issued_at'] ?? 0);
-$renderedAtRaw = post_str('form_rendered_at');
-$renderedAt = ctype_digit($renderedAtRaw) ? (int) $renderedAtRaw : 0;
+$timingRaw = post_str('form_timing');
+$secret = (string) ($_SESSION['saadhana_form_secret'] ?? '');
 
-if ($renderedAt <= 0 || $renderedAt > (time() + 5)) {
+$parts = explode('.', $timingRaw, 2);
+if (count($parts) !== 2 || !ctype_digit($parts[0]) || $secret === '') {
     respond_enquiry(400, [
         'ok'      => false,
-        'message' => 'Invalid form submission timestamp. Please reload the page and try again.',
+        'message' => 'Invalid submission signature. Please reload the page and try again.',
     ], $wantsJson);
 }
 
-$effectiveStart = ($sessionIssuedAt > 0 && $renderedAt > $sessionIssuedAt) ? $sessionIssuedAt : $renderedAt;
-if ((time() - $effectiveStart) < $minFill && ($sessionIssuedAt <= 0 || (time() - $sessionIssuedAt) < $minFill)) {
+$issuedTs = (int) $parts[0];
+$expectedSig = hash_hmac('sha256', (string) $issuedTs, $secret);
+if (!hash_equals($expectedSig, $parts[1]) || $issuedTs > (time() + 5)) {
+    respond_enquiry(400, [
+        'ok'      => false,
+        'message' => 'Submission timing token could not be verified. Please reload the page and try again.',
+    ], $wantsJson);
+}
+
+if ((time() - $issuedTs) < $minFill) {
     respond_enquiry(429, [
         'ok'      => false,
         'message' => 'Please take a moment to review your details before submitting.',
     ], $wantsJson);
 }
 
-// 4. Rate Limit Guard
+// 4. Dual Rate Limit Guard (Session + IP-hash temp storage)
 $now = time();
 $rateLimitSec = (int) ($config['security']['rate_limit_seconds'] ?? 30);
-$lastSubmit = (int) ($_SESSION['last_enquiry_ts'] ?? 0);
+$ipRaw = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+$ipHash = $ipRaw !== '' ? hash('sha256', $ipRaw . '|saadhana') : null;
+
+$lastSubmitSession = (int) ($_SESSION['last_enquiry_ts'] ?? 0);
+$lastSubmitIp = 0;
+$rlFile = null;
+if ($ipHash !== null) {
+    $rlDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'saadhana_rl';
+    if (!is_dir($rlDir)) {
+        @mkdir($rlDir, 0700, true);
+    }
+    if (is_dir($rlDir)) {
+        $rlFile = $rlDir . DIRECTORY_SEPARATOR . $ipHash . '.ts';
+        if (is_file($rlFile)) {
+            $lastSubmitIp = (int) trim((string) @file_get_contents($rlFile));
+        }
+    }
+}
+
+$lastSubmit = max($lastSubmitSession, $lastSubmitIp);
 if ($lastSubmit > 0 && ($now - $lastSubmit) < $rateLimitSec) {
     $wait = $rateLimitSec - ($now - $lastSubmit);
     respond_enquiry(429, [
@@ -161,12 +188,9 @@ $referenceCode = 'SSG-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)
 $categoryLabel = $categories[$category]['label'];
 $rawRecipient = trim((string) ($config['contact']['routing_emails'][$category] ?? ''));
 $recipientEmail = $rawRecipient !== '' ? $rawRecipient : trim((string) ($config['contact']['email'] ?? ''));
-
-$ipRaw = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-$ipHash = $ipRaw !== '' ? hash('sha256', $ipRaw . '|saadhana') : null;
 $userAgent = mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255, 'UTF-8');
 
-// 6. Attempt Email Dispatch (Strict Honesty: never pretend sent if SMTP incomplete)
+// 6. Attempt Email Dispatch (Strict Honesty: never pretend sent if mail service unconfigured)
 $mailer = new SaadhanaMailer($config['smtp']);
 $deliveryStatus = 'smtp_unconfigured';
 $smtpMessage = '';
@@ -238,14 +262,11 @@ if (!empty($config['db']['enabled']) && !empty($config['db']['user'])) {
     }
 }
 
-// 8. Local Queue Log if enabled (captures validated submissions safely when SMTP is pending setup)
+// 8. Optional Out-of-Web-Root Fallback Log (Disabled by default for PII privacy)
 $localLogged = false;
 if ($deliveryStatus !== 'sent' && !empty($config['security']['log_unsent_local'])) {
-    $logDir = SAADHANA_ROOT . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'enquiry-logs';
-    if (!is_dir($logDir)) {
-        @mkdir($logDir, 0750, true);
-    }
-    if (is_dir($logDir) && is_writable($logDir)) {
+    $logDir = (string) ($config['security']['log_dir'] ?? '');
+    if ($logDir !== '' && (is_dir($logDir) || @mkdir($logDir, 0750, true))) {
         $record = [
             'reference_code'  => $referenceCode,
             'timestamp'       => date('c'),
@@ -260,7 +281,7 @@ if ($deliveryStatus !== 'sent' && !empty($config['security']['log_unsent_local']
             'source_page'     => $sourcePage,
             'delivery_status' => $deliveryStatus,
         ];
-        $logFile = $logDir . DIRECTORY_SEPARATOR . 'enquiries-' . date('Y-m') . '.jsonl';
+        $logFile = rtrim($logDir, '/\\') . DIRECTORY_SEPARATOR . 'enquiries-' . date('Y-m') . '.jsonl';
         if (@file_put_contents($logFile, json_encode($record, JSON_UNESCAPED_UNICODE) . PHP_EOL, FILE_APPEND | LOCK_EX) !== false) {
             $localLogged = true;
         }
@@ -268,6 +289,9 @@ if ($deliveryStatus !== 'sent' && !empty($config['security']['log_unsent_local']
 }
 
 $_SESSION['last_enquiry_ts'] = $now;
+if ($rlFile !== null) {
+    @file_put_contents($rlFile, (string) $now, LOCK_EX);
+}
 
 if ($deliveryStatus === 'sent') {
     respond_enquiry(200, [
@@ -275,7 +299,7 @@ if ($deliveryStatus === 'sent') {
         'reference_code'  => $referenceCode,
         'delivery_status' => 'sent',
         'db_saved'        => $dbSaved,
-        'message'         => "Thank you. Your enquiry ({$referenceCode}) under {$categoryLabel} has been dispatched via email.",
+        'message'         => "Thank you. Your enquiry ({$referenceCode}) under {$categoryLabel} has been received and forwarded to our team.",
     ], $wantsJson);
 }
 
@@ -286,19 +310,19 @@ if ($deliveryStatus === 'smtp_failed') {
         'reference_code'  => $referenceCode,
         'delivery_status' => 'smtp_failed',
         'db_saved'        => $dbSaved,
-        'message'         => "Your enquiry was validated (Ref: {$referenceCode}), but email transmission failed on the mail server. Please check SMTP host settings or try again later.",
+        'message'         => "Your enquiry (Ref: {$referenceCode}) could not be dispatched at the moment due to a mail delivery interruption. Please try again shortly.",
     ], $wantsJson);
 }
 
-// Honest response when SMTP is not yet configured on staging/development/new cPanel install
-$storageNote = $dbSaved
-    ? 'saved to the database'
-    : ($localLogged ? 'recorded in the server enquiry log' : 'validated');
+// Honest response when live mail transport is not yet configured (without exposing internal config wording)
+$recordNote = $dbSaved
+    ? "Your enquiry ({$referenceCode}) for {$categoryLabel} has been recorded"
+    : ($localLogged ? "Your enquiry ({$referenceCode}) for {$categoryLabel} has been queued" : "Your enquiry ({$referenceCode}) for {$categoryLabel} has been validated");
 
 respond_enquiry(200, [
     'ok'              => true,
     'reference_code'  => $referenceCode,
     'delivery_status' => 'smtp_unconfigured',
     'db_saved'        => $dbSaved,
-    'message'         => "Your enquiry ({$referenceCode}) for {$categoryLabel} has been {$storageNote}, however live email delivery is not yet active because SMTP credentials have not been configured in the environment.",
+    'message'         => "{$recordNote}, however automated email delivery is currently offline on this server. Please reach our Mysuru office directly or check back once mail service is enabled.",
 ], $wantsJson);

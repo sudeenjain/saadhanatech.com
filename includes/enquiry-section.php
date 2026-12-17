@@ -42,7 +42,7 @@ $sectionIntro = $enquiryIntro ?? 'Select the appropriate business enquiry route 
 
     <div class="enquiry-office-block">
       <h3 class="enquiry-office-block__heading">Manufacturing &amp; Corporate Unit</h3>
-      <p class="enquiry-office-block__line"><strong>Shree Saadhana Technology</strong> (Est. 2015)</p>
+      <p class="enquiry-office-block__line"><strong>Shree Saadhana Technology</strong> (Est. 2015 · Proprietorship)</p>
       <p class="enquiry-office-block__line"><?= e($config['contact']['unit_address']) ?></p>
       <?php if (!empty($config['contact']['email'])): ?>
         <p class="enquiry-office-block__line">
@@ -52,6 +52,11 @@ $sectionIntro = $enquiryIntro ?? 'Select the appropriate business enquiry route 
       <?php if (!empty($config['contact']['phone'])): ?>
         <p class="enquiry-office-block__line">
           <a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $config['contact']['phone'])) ?>"><?= e($config['contact']['phone']) ?></a>
+        </p>
+      <?php endif; ?>
+      <?php if (!empty($config['contact']['whatsapp'])): ?>
+        <p class="enquiry-office-block__line">
+          <a href="https://wa.me/<?= e($config['contact']['whatsapp']) ?>" target="_blank" rel="noopener noreferrer">WhatsApp Corporate Desk</a>
         </p>
       <?php endif; ?>
     </div>
@@ -66,7 +71,7 @@ $sectionIntro = $enquiryIntro ?? 'Select the appropriate business enquiry route 
           data-enquiry-form>
       <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
       <input type="hidden" name="source_page" value="<?= e($sourcePage) ?>">
-      <input type="hidden" name="form_rendered_at" value="<?= (string) time() ?>">
+      <input type="hidden" name="form_timing" value="<?= e(form_timing_token()) ?>">
 
       <!-- Honeypot spam trap -->
       <div class="hp-field" aria-hidden="true">
@@ -129,7 +134,9 @@ $sectionIntro = $enquiryIntro ?? 'Select the appropriate business enquiry route 
           <span class="btn__text">Submit Business Enquiry</span>
           <span class="btn__spinner" aria-hidden="true"></span>
         </button>
-        <p class="enquiry-form__note">Protected by CSRF verification and anti-spam validation.</p>
+        <p class="enquiry-form__note">
+          Your enquiry is routed directly to the relevant Shree Saadhana team. <a href="<?= e(url('/privacy.php')) ?>">Privacy Notice</a>.
+        </p>
       </div>
 
       <div class="form-status" data-form-status role="status" aria-live="polite" hidden></div>

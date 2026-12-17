@@ -1,6 +1,6 @@
 /**
- * Opening Brand Introduction — Session-Aware SVG & GSAP Choreography
- * Fail-safe: Immediately yields to main site if reduced-motion is requested or GSAP fails.
+ * Opening Brand Introduction — Session-Aware SVG + Original Logo Reveal
+ * Includes keyboard focus trap while active and automatic fail-safe fallback.
  */
 (function () {
   'use strict';
@@ -20,10 +20,19 @@
     } catch (e) {}
   }
 
+  function trapFocus(evt) {
+    if (hasClosed || evt.key !== 'Tab') return;
+    if (skipBtn) {
+      evt.preventDefault();
+      skipBtn.focus();
+    }
+  }
+
   function finishIntro(immediate) {
     if (hasClosed) return;
     hasClosed = true;
     markSeen();
+    document.removeEventListener('keydown', trapFocus);
     document.documentElement.classList.remove('intro-pending');
     document.body.style.overflow = '';
 
@@ -38,7 +47,7 @@
 
     window.gsap.to(introEl, {
       yPercent: -100,
-      duration: 0.72,
+      duration: 0.7,
       ease: 'power3.inOut',
       onComplete: function () {
         introEl.classList.remove('is-active');
@@ -59,12 +68,13 @@
     return;
   }
 
-  // Activate intro lock cleanly
   introEl.removeAttribute('hidden');
   introEl.classList.add('is-active');
   document.body.style.overflow = 'hidden';
+  document.addEventListener('keydown', trapFocus);
 
   if (skipBtn) {
+    skipBtn.focus();
     skipBtn.addEventListener('click', function () {
       finishIntro(false);
     });
@@ -77,7 +87,6 @@
     }
   });
 
-  // Safety timeout: never trap a visitor if a timeline stalls
   var safetyTimer = setTimeout(function () {
     if (!hasClosed) finishIntro(false);
   }, 6000);
@@ -90,7 +99,7 @@
     var botFold = introEl.querySelector('.ribbon-part--bottom');
     var sqBL = introEl.querySelector('.ribbon-square--bl');
     var sqTR = introEl.querySelector('.ribbon-square--tr');
-    var wordmark = introEl.querySelector('.brand-intro__wordmark-wrap');
+    var originalOverlay = introEl.querySelector('.brand-intro__original-overlay');
     var parentLine = introEl.querySelector('.brand-intro__parent-line');
     var parentName = introEl.querySelector('.brand-intro__parent-name');
     var parentSub = introEl.querySelector('.brand-intro__parent-sub');
@@ -101,7 +110,7 @@
       gsap.set(trace, { strokeDasharray: traceLen, strokeDashoffset: traceLen, opacity: 1 });
     }
     gsap.set([topFold, midFold, botFold, sqBL, sqTR], { opacity: 0, scale: 0.94, transformOrigin: 'center center' });
-    gsap.set([wordmark, parentName, parentSub, statement], { opacity: 0, y: 14 });
+    gsap.set([originalOverlay, parentName, parentSub, statement], { opacity: 0, y: 12 });
     gsap.set(parentLine, { scaleX: 0, transformOrigin: 'center center' });
 
     var tl = gsap.timeline({
@@ -112,18 +121,19 @@
     });
 
     if (trace) {
-      tl.to(trace, { strokeDashoffset: 0, duration: 0.78, ease: 'power2.inOut' });
+      tl.to(trace, { strokeDashoffset: 0, duration: 0.72, ease: 'power2.inOut' });
     }
-    tl.to(topFold, { opacity: 1, scale: 1, duration: 0.34, ease: 'power2.out' }, '-=0.35')
-      .to(midFold, { opacity: 1, scale: 1, duration: 0.34, ease: 'power2.out' }, '-=0.22')
-      .to(botFold, { opacity: 1, scale: 1, duration: 0.34, ease: 'power2.out' }, '-=0.22')
-      .to(trace, { opacity: 0, duration: 0.25 }, '-=0.1')
-      .to([sqBL, sqTR], { opacity: 1, scale: 1, duration: 0.36, stagger: 0.1, ease: 'back.out(1.6)' }, '-=0.15')
-      .to(wordmark, { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out' }, '-=0.05')
-      .to(parentLine, { scaleX: 1, duration: 0.36, ease: 'power3.out' }, '+=0.18')
-      .to(parentName, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, '-=0.15')
-      .to(parentSub, { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' }, '-=0.2')
-      .to(statement, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, '-=0.1')
+    tl.to(topFold, { opacity: 1, scale: 1, duration: 0.32, ease: 'power2.out' }, '-=0.32')
+      .to(midFold, { opacity: 1, scale: 1, duration: 0.32, ease: 'power2.out' }, '-=0.2')
+      .to(botFold, { opacity: 1, scale: 1, duration: 0.32, ease: 'power2.out' }, '-=0.2')
+      .to(trace, { opacity: 0, duration: 0.22 }, '-=0.1')
+      .to([sqBL, sqTR], { opacity: 1, scale: 1, duration: 0.34, stagger: 0.1, ease: 'back.out(1.6)' }, '-=0.15')
+      // Cross-fade into exact original supplied logo artwork on clean white ground
+      .to(originalOverlay, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, '+=0.08')
+      .to(parentLine, { scaleX: 1, duration: 0.34, ease: 'power3.out' }, '+=0.12')
+      .to(parentName, { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out' }, '-=0.14')
+      .to(parentSub, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, '-=0.18')
+      .to(statement, { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out' }, '-=0.08')
       .to({}, { duration: 0.55 });
   } catch (err) {
     clearTimeout(safetyTimer);

@@ -35,6 +35,7 @@ $officeAddress = trim((string) ($config['contact']['office_address'] ?? ''));
               <li><a href="<?= e(url('/#our-vision')) ?>">Our Vision</a></li>
               <li><a href="<?= e(url('/#foundation')) ?>">Our Foundation</a></li>
               <li><a href="<?= e(url('/contact.php')) ?>">Contact &amp; Enquiries</a></li>
+              <li><a href="<?= e(url('/privacy.php')) ?>">Privacy &amp; Enquiry Notice</a></li>
             </ul>
           </div>
 
@@ -59,8 +60,8 @@ $officeAddress = trim((string) ($config['contact']['office_address'] ?? ''));
               <?= e($config['contact']['unit_address'] ?? $officeAddress) ?>
             </p>
             <p class="site-footer__meta">
-              Est. 2015 · GSTIN: 29ECDPK4040K1ZH<br>
-              UDYAM: UDYAM-KR-22-0056262
+              Est. 2015 · Proprietorship (Factory / Manufacturing Unit)<br>
+              GSTIN: 29ECDPK4040K1ZH · UDYAM-KR-22-0056262
             </p>
             <?php if ($contactEmail !== '' || $contactPhone !== '' || $contactWhatsapp !== ''): ?>
               <ul class="site-footer__contact-links">

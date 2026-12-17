@@ -5,9 +5,11 @@
 
 declare(strict_types=1);
 
+$needsSession = false;
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/brand-mark.php';
 
+$electronics = $divisions['electronics-manufacturing'];
 $pageTitle = 'About the Group | Shree Saadhana Group of Companies';
 $pageDescription = 'Learn how Shree Saadhana Group of Companies unites active electronics manufacturing in Mysuru (est. 2015) with planned expansion into education, design & development, and hospitality.';
 $pageCanonical = canonical_url('/about.php');
@@ -21,7 +23,7 @@ require __DIR__ . '/includes/header.php';
   <div class="container page-hero__content">
     <h1 class="page-hero__title">One Vision Across Complementary Industries.</h1>
     <p class="page-hero__lead">
-      Shree Saadhana Group of Companies establishes a unified corporate framework anchored in tangible electronics manufacturing and oriented toward steady multi-sector expansion.
+      Shree Saadhana Group of Companies establishes a unified corporate framework anchored in active electronics manufacturing in Mysuru and oriented toward measured multi-sector expansion.
     </p>
   </div>
 </section>
@@ -29,26 +31,55 @@ require __DIR__ . '/includes/header.php';
 <section class="page-band page-band--obsidian" data-header-surface="dark">
   <div class="container editorial-split">
     <div>
-      <h2 class="editorial-split__heading" style="color: var(--color-white);">Grounded in Proven Manufacturing Craft</h2>
+      <h2 class="editorial-split__heading" style="color: var(--color-white);">Grounded in Manufacturing Craft Since 2015</h2>
       <p style="font-size: var(--text-lead); color: var(--text-on-dark-muted); margin-bottom: 1.25rem;">
-        The group’s operational foundation began in 2015 when founder Mr. Kumar D established Shree Saadhana Technology in Hebbal Industrial Estate, Mysuru, Karnataka.
+        Our operational foundation began in 2015 when founder Mr. Kumar D established Shree Saadhana Technology in Hebbal Industrial Estate, Mysuru, Karnataka.
       </p>
       <p style="color: var(--text-on-dark-muted);">
-        Over the years, the unit has operated as a dedicated PCB design, electronic component assembly, wave soldering, and testing enterprise—recognized under GSTIN <strong style="color: var(--color-white);">29ECDPK4040K1ZH</strong> and holding MSME Sustainable (ZED) Bronze Certification (<strong style="color: var(--color-white);">UDYAM-KR-22-0056262</strong>).
+        Registered as a Proprietorship and classified under GST records as a factory / manufacturing unit (<strong style="color: var(--color-white);">GSTIN 29ECDPK4040K1ZH</strong>), Shree Saadhana Technology also holds MSME Sustainable (ZED) Bronze Certification (<strong style="color: var(--color-white);">UDYAM-KR-22-0056262</strong>).
       </p>
     </div>
 
     <div>
       <h2 class="editorial-split__heading" style="color: var(--color-white);">Honest Multi-Industry Progression</h2>
       <p style="color: var(--text-on-dark-muted); margin-bottom: 1.25rem;">
-        As Shree Saadhana prepares to extend its entrepreneurial discipline into Education, Design, Construction &amp; Land Development, and Hotels &amp; Hospitality, our parent identity commits to factual transparency.
+        As Shree Saadhana prepares to extend its entrepreneurial discipline into Education, Design, Construction &amp; Land Development, and Hotels &amp; Hospitality, our parent identity commits to transparent communication.
       </p>
       <p style="color: var(--text-on-dark-muted);">
-        Electronics manufacturing remains our active operating enterprise today; our three new verticals are communicated honestly as developing group ventures designed to mature responsibly.
+        Electronics manufacturing remains our active operating enterprise today; our expansion divisions are structured purposefully as developing group ventures designed to mature responsibly.
       </p>
       <div style="margin-top: 1.75rem;">
         <a href="<?= e(url('/contact.php')) ?>" class="btn btn--primary">Connect With the Group</a>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- Departmental Organization & Growth Trajectory from Company Report -->
+<section class="page-band page-band--forest" data-header-surface="dark">
+  <div class="container editorial-split">
+    <div class="policy-card">
+      <h2 class="policy-card__title">Operational Department Structure</h2>
+      <p style="color: var(--text-on-dark-muted); margin-bottom: 1.25rem;">
+        Shree Saadhana Technology operates with a focused owner-led functional structure enabling clear oversight and timely coordination:
+      </p>
+      <ul class="policy-list">
+        <?php foreach ($electronics['departments'] as $dept): ?>
+          <li><?= e($dept) ?></li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+
+    <div class="policy-card">
+      <h2 class="policy-card__title">Growth Outlook &amp; Technology Roadmap</h2>
+      <p style="color: var(--text-on-dark-muted); margin-bottom: 1.25rem;">
+        Long-term operational priorities identified for our Mysuru manufacturing base include:
+      </p>
+      <ul class="policy-list">
+        <?php foreach ($electronics['future_growth'] as $fg): ?>
+          <li><?= e($fg) ?></li>
+        <?php endforeach; ?>
+      </ul>
     </div>
   </div>
 </section>

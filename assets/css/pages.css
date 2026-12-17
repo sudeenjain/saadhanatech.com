@@ -1,11 +1,11 @@
 /**
- * Dedicated Subpage Styles (Divisions, About, Contact, 404)
+ * Dedicated Subpage Styles (Divisions, About, Contact, Privacy, 404)
  * Shree Saadhana Group of Companies
  */
 
 .page-hero {
   position: relative;
-  min-height: 62svh;
+  min-height: 58svh;
   display: flex;
   align-items: flex-end;
   background: var(--color-green-forest);
@@ -22,10 +22,50 @@
   border-bottom: 1px solid var(--border-light);
 }
 
+.page-hero--split {
+  min-height: auto;
+  align-items: center;
+  background: var(--color-obsidian);
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.page-hero__split-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  align-items: center;
+}
+
+.page-hero__split-media {
+  margin: 0;
+  border: 1px solid var(--border-gold);
+  background: var(--color-obsidian-elevated);
+  overflow: hidden;
+}
+
+.page-hero__split-media img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.page-hero__split-caption {
+  padding: 0.7rem 1rem;
+  font-size: 0.8rem;
+  color: var(--text-on-dark-muted);
+  border-top: 1px solid var(--border-dark);
+}
+
 .page-hero__bg {
   position: absolute;
   inset: 0;
   z-index: 0;
+}
+
+.page-hero__bg > picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .page-hero__bg img {
@@ -34,15 +74,11 @@
   object-fit: cover;
 }
 
-.page-electronics .page-hero__bg img {
-  object-position: center 22%;
-}
-
 .page-hero__bg::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(17, 26, 22, 0.60) 0%, rgba(11, 56, 42, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(17, 26, 22, 0.56) 0%, rgba(11, 56, 42, 0.92) 100%);
 }
 
 .page-hero__content {
@@ -57,6 +93,14 @@
   align-items: center;
   gap: 0.9rem;
   margin-bottom: 1.25rem;
+}
+
+.page-hero__note-label {
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+  font-weight: 700;
 }
 
 .page-hero__title {
@@ -76,6 +120,26 @@
 
 .page-hero--ivory .page-hero__lead {
   color: var(--text-on-light-muted);
+}
+
+.division-concept-figure {
+  margin: 0;
+  border: 1px solid var(--border-light-strong);
+  background: var(--color-white);
+  overflow: hidden;
+}
+
+.division-concept-figure img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.division-concept-figure__caption {
+  padding: 0.65rem 0.95rem;
+  font-size: 0.8rem;
+  color: var(--text-on-light-muted);
+  border-top: 1px solid var(--border-light);
 }
 
 .page-band {
@@ -109,6 +173,114 @@
   margin-bottom: 1.25rem;
 }
 
+.credentials-box {
+  background: var(--color-white);
+  border: 1px solid var(--border-light);
+  border-top: 3px solid var(--color-green-primary);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.credentials-box__title {
+  font-size: 1.25rem;
+  color: var(--color-green-forest);
+  margin-bottom: 1.25rem;
+}
+
+.credentials-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.credentials-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.credentials-list__row dt {
+  font-weight: 700;
+  color: var(--color-green-forest);
+  font-size: 0.88rem;
+}
+
+.credentials-list__row dd {
+  margin: 0;
+  color: var(--text-on-light-muted);
+  font-size: 0.92rem;
+  text-align: right;
+}
+
+.credentials-cert {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 1.15rem;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+}
+
+.credentials-cert strong {
+  display: block;
+  color: var(--color-green-forest);
+  font-size: 0.96rem;
+}
+
+.credentials-cert span {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-on-light-muted);
+  margin-top: 0.25rem;
+}
+
+.policy-card {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: rgba(17, 26, 22, 0.45);
+  border: 1px solid var(--border-dark);
+}
+
+.policy-card--wide {
+  background: rgba(17, 26, 22, 0.62);
+  border-color: var(--border-gold);
+}
+
+.policy-card__title {
+  font-size: var(--text-h3);
+  color: var(--color-gold);
+  margin-bottom: 1.15rem;
+}
+
+.policy-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  color: var(--text-on-dark-muted);
+}
+
+.policy-quote {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.25rem;
+  background: rgba(245, 244, 239, 0.05);
+  border: 1px solid var(--border-dark);
+  color: var(--color-ivory);
+  font-style: italic;
+}
+
+.policy-principles {
+  margin: 1.5rem 0 0;
+  padding-left: 1.35rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 2rem;
+  color: var(--text-on-dark-muted);
+}
+
 .pillars-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -123,10 +295,22 @@
   background: var(--color-white);
 }
 
-.page-band--obsidian .pillar-block {
+.page-band--obsidian .pillar-block,
+.page-band--forest .pillar-block {
   background: var(--color-obsidian-elevated);
   border-color: var(--border-dark);
   border-top-color: var(--color-gold);
+  color: var(--color-ivory);
+}
+
+.page-band--obsidian .pillar-block__title,
+.page-band--forest .pillar-block__title {
+  color: var(--color-gold);
+}
+
+.page-band--obsidian .pillar-block p,
+.page-band--forest .pillar-block p {
+  color: var(--text-on-dark-muted);
 }
 
 .pillar-block__title {
@@ -183,7 +367,6 @@
   color: var(--text-on-dark-muted);
 }
 
-/* 404 Page */
 .error-404 {
   min-height: 75svh;
   display: flex;
@@ -213,9 +396,20 @@
   margin-bottom: 2rem;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
+  .page-hero__split-grid,
   .editorial-split,
-  .services-grid {
+  .services-grid,
+  .policy-principles {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .credentials-list__row dd {
+    text-align: left;
+  }
+  .credentials-cert {
     grid-template-columns: 1fr;
   }
 }

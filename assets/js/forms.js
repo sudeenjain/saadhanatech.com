@@ -85,10 +85,7 @@
           if (payload.delivery_status === 'sent') {
             showStatus(statusEl, 'success', payload.message);
             form.reset();
-            var tsField = form.querySelector('input[name="form_rendered_at"]');
-            if (tsField) tsField.value = String(Math.floor(Date.now() / 1000));
           } else {
-            // Honest server disclosure when SMTP is not configured
             showStatus(statusEl, 'notice', payload.message);
           }
         })

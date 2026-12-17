@@ -11,6 +11,7 @@ uploads/enquiry-logs/
 PRODUCT.md
 DESIGN.md
 router.php
+/*.pdf
 assets/images/**/*.json
 
 # OS & Editor Artifacts

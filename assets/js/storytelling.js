@@ -1,6 +1,7 @@
 /**
  * Scroll Storytelling & GSAP ScrollTrigger Choreography
- * Preserves 100% content visibility under reduced motion or script fallback.
+ * Ensures 100% visibility before trigger (immediateRender: false), synchronized
+ * stepper navigation, keyboard ARIA tab support, and responsive pin refresh.
  */
 (function () {
   'use strict';
@@ -10,32 +11,62 @@
   var visionStatements = Array.prototype.slice.call(document.querySelectorAll('.vision-statement'));
   var visionStepBtns = Array.prototype.slice.call(document.querySelectorAll('.vision-step-btn'));
   var visionLineFill = document.getElementById('vision-line-fill');
+  var visionTrigger = null;
 
   function activateVisionStage(idx) {
     if (!visionStatements.length) return;
     var safeIdx = Math.max(0, Math.min(visionStatements.length - 1, idx));
     visionStatements.forEach(function (el, i) {
-      el.classList.toggle('is-active', i === safeIdx);
+      var active = i === safeIdx;
+      el.classList.toggle('is-active', active);
+      el.setAttribute('aria-hidden', active ? 'false' : 'true');
     });
     visionStepBtns.forEach(function (btn, i) {
       var active = i === safeIdx;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      btn.setAttribute('tabindex', active ? '0' : '-1');
     });
     if (visionLineFill) {
       visionLineFill.style.width = (((safeIdx + 1) / visionStatements.length) * 100) + '%';
     }
   }
 
-  // Interactive Stepper Clicks work even without ScrollTrigger
   if (visionContainer && window.innerWidth >= 1024) {
     visionContainer.classList.add('vision-statements--interactive');
     activateVisionStage(0);
   }
+
+  function selectVisionByClickOrKey(idx) {
+    if (visionContainer) visionContainer.classList.add('vision-statements--interactive');
+    activateVisionStage(idx);
+    if (visionTrigger && typeof visionTrigger.start === 'number' && typeof visionTrigger.end === 'number') {
+      var targetProgress = (idx + 0.15) / Math.max(1, visionStatements.length);
+      var targetScroll = visionTrigger.start + (visionTrigger.end - visionTrigger.start) * targetProgress;
+      window.scrollTo({ top: targetScroll, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+  }
+
   visionStepBtns.forEach(function (btn, i) {
     btn.addEventListener('click', function () {
-      if (visionContainer) visionContainer.classList.add('vision-statements--interactive');
-      activateVisionStage(i);
+      selectVisionByClickOrKey(i);
+    });
+    btn.addEventListener('keydown', function (e) {
+      var nextIdx = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        nextIdx = (i + 1) % visionStepBtns.length;
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        nextIdx = (i - 1 + visionStepBtns.length) % visionStepBtns.length;
+      } else if (e.key === 'Home') {
+        nextIdx = 0;
+      } else if (e.key === 'End') {
+        nextIdx = visionStepBtns.length - 1;
+      }
+      if (nextIdx !== null) {
+        e.preventDefault();
+        visionStepBtns[nextIdx].focus();
+        selectVisionByClickOrKey(nextIdx);
+      }
     });
   });
 
@@ -47,7 +78,6 @@
   var ScrollTrigger = window.ScrollTrigger;
   gsap.registerPlugin(ScrollTrigger);
 
-  // 1. Hero Reveal (triggered cleanly after intro or immediately)
   function playHeroReveal() {
     var heroWords = document.querySelectorAll('.hero-chapter__title .word-inner');
     var heroLead = document.querySelector('.hero-chapter__lead');
@@ -56,21 +86,21 @@
 
     if (heroWords.length) {
       gsap.from(heroWords, {
-        yPercent: 105,
-        duration: 0.78,
+        yPercent: 100,
+        duration: 0.72,
         stagger: 0.08,
         ease: 'power3.out',
         clearProps: 'transform'
       });
     }
     if (heroLead) {
-      gsap.from(heroLead, { opacity: 0, y: 18, duration: 0.65, delay: 0.25, ease: 'power3.out', clearProps: 'all' });
+      gsap.from(heroLead, { opacity: 0, y: 16, duration: 0.62, delay: 0.22, ease: 'power3.out', clearProps: 'all' });
     }
     if (heroActions) {
-      gsap.from(heroActions, { opacity: 0, y: 16, duration: 0.65, delay: 0.36, ease: 'power3.out', clearProps: 'all' });
+      gsap.from(heroActions, { opacity: 0, y: 14, duration: 0.62, delay: 0.32, ease: 'power3.out', clearProps: 'all' });
     }
     if (heroImg) {
-      gsap.fromTo(heroImg, { scale: 1.11 }, { scale: 1.02, duration: 1.8, ease: 'power2.out' });
+      gsap.fromTo(heroImg, { scale: 1.09 }, { scale: 1.02, duration: 1.6, ease: 'power2.out' });
     }
   }
 
@@ -80,11 +110,9 @@
     playHeroReveal();
   }
 
-  // Desktop-only Pinned Group Vision & Advanced Scroll Choreography
   var mm = gsap.matchMedia();
 
   mm.add('(min-width: 1024px)', function () {
-    // Section 02: Pinned 4-Statement Vision Sequence
     var visionSection = document.getElementById('our-vision');
     var visionTrace = visionSection ? visionSection.querySelector('.ribbon-trace') : null;
     if (visionSection && visionStatements.length > 1) {
@@ -93,12 +121,14 @@
         gsap.set(visionTrace, { strokeDasharray: vLen, strokeDashoffset: vLen });
       }
 
-      ScrollTrigger.create({
+      visionTrigger = ScrollTrigger.create({
         trigger: visionSection,
         start: 'top top',
         end: '+=240%',
         pin: true,
-        scrub: 0.45,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        scrub: 0.4,
         onUpdate: function (self) {
           var count = visionStatements.length;
           var idx = Math.min(count - 1, Math.floor(self.progress * count));
@@ -111,34 +141,34 @@
       });
     }
 
-    // Section 03: Division Bands Visual Scale & Content Settle
     gsap.utils.toArray('.division-band').forEach(function (band) {
       var visual = band.querySelector('.division-band__visual');
       var body = band.querySelector('.division-band__body');
       if (visual) {
         gsap.from(visual, {
-          opacity: 0.2,
-          scale: 0.96,
-          duration: 0.75,
+          immediateRender: false,
+          scale: 0.97,
+          y: 18,
+          duration: 0.65,
           ease: 'power2.out',
           clearProps: 'all',
           scrollTrigger: {
             trigger: band,
-            start: 'top 76%',
+            start: 'top 80%',
             once: true
           }
         });
       }
       if (body) {
         gsap.from(body, {
-          opacity: 0.15,
-          y: 28,
-          duration: 0.72,
+          immediateRender: false,
+          y: 22,
+          duration: 0.65,
           ease: 'power3.out',
           clearProps: 'all',
           scrollTrigger: {
             trigger: band,
-            start: 'top 76%',
+            start: 'top 80%',
             once: true
           }
         });
@@ -146,23 +176,21 @@
     });
   });
 
-  // Progressive Reveals Across All Viewports (subtle, never blocking readability)
   gsap.utils.toArray('.product-specimen, .workflow-stage, .convergence-panel').forEach(function (item) {
     gsap.from(item, {
-      opacity: 0.15,
-      y: 22,
-      duration: 0.62,
+      immediateRender: false,
+      y: 18,
+      duration: 0.55,
       ease: 'power2.out',
       clearProps: 'all',
       scrollTrigger: {
         trigger: item,
-        start: 'top 86%',
+        start: 'top 88%',
         once: true
       }
     });
   });
 
-  // Section 07 Ribbon Trace Scrub
   var futureTrace = document.querySelector('#future-vision .ribbon-trace');
   if (futureTrace && futureTrace.getTotalLength) {
     var fLen = futureTrace.getTotalLength();
@@ -176,6 +204,15 @@
         end: 'bottom 70%',
         scrub: 0.4
       }
+    });
+  }
+
+  window.addEventListener('load', function () {
+    ScrollTrigger.refresh();
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      ScrollTrigger.refresh();
     });
   }
 })();

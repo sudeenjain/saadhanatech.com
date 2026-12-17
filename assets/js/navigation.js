@@ -114,13 +114,31 @@
     });
   }
 
-  // 3. Mobile Full-Screen Overlay Menu
+  // 3. Mobile Full-Screen Overlay Menu with Focus Trap
+  function trapOverlayFocus(e) {
+    if (!mobileOverlay || mobileOverlay.hidden || e.key !== 'Tab') return;
+    var focusables = Array.prototype.slice.call(
+      mobileOverlay.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter(function (el) { return el.offsetParent !== null; });
+    if (!focusables.length) return;
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
   function openMobileMenu() {
     if (!mobileOverlay || !mobileToggle) return;
     mobileOverlay.removeAttribute('hidden');
     mobileOverlay.setAttribute('aria-hidden', 'false');
     mobileToggle.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', trapOverlayFocus);
     requestAnimationFrame(function () {
       mobileOverlay.classList.add('is-open');
       if (mobileClose) mobileClose.focus();
@@ -133,6 +151,7 @@
     mobileOverlay.setAttribute('aria-hidden', 'true');
     mobileToggle.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
+    document.removeEventListener('keydown', trapOverlayFocus);
     setTimeout(function () {
       if (!mobileOverlay.classList.contains('is-open')) {
         mobileOverlay.setAttribute('hidden', '');

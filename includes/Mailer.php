@@ -58,7 +58,16 @@ class SaadhanaMailer
         $host = (string) $this->smtp['host'];
         $port = (int) $this->smtp['port'];
         $enc = strtolower((string) ($this->smtp['encryption'] ?? 'tls'));
+        $allowSelfSigned = !empty($this->smtp['allow_self_signed']);
         $transport = ($enc === 'ssl') ? "ssl://{$host}" : "tcp://{$host}";
+
+        $context = stream_context_create([
+            'ssl' => [
+                'verify_peer'       => !$allowSelfSigned,
+                'verify_peer_name'  => !$allowSelfSigned,
+                'allow_self_signed' => $allowSelfSigned,
+            ],
+        ]);
 
         $errno = 0;
         $errstr = '';
@@ -67,7 +76,8 @@ class SaadhanaMailer
             $errno,
             $errstr,
             12,
-            STREAM_CLIENT_CONNECT
+            STREAM_CLIENT_CONNECT,
+            $context
         );
 
         if (!$socket) {

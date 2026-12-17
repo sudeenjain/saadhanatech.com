@@ -1,5 +1,7 @@
 # ==============================================================================
 # SHREE SAADHANA GROUP OF COMPANIES — APACHE / CPANEL CONFIGURATION
+# If deployed into a subfolder (e.g. /subdir/), uncomment RewriteBase and update
+# ErrorDocument path accordingly.
 # ==============================================================================
 
 Options -Indexes
@@ -7,8 +9,9 @@ ServerSignature Off
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # RewriteBase /
 
-  # Block direct web access to sensitive configuration, database, and log directories
+  # Block direct web access to sensitive configuration, database, logs, and dev folders
   RewriteRule ^(\.env|\.env\.example|\.git|\.gsd|\.impeccable|config/|database/|includes/|uploads/) - [F,L]
 
   # Strip trailing index.php for cleaner canonical URLs (GET only)
@@ -16,8 +19,9 @@ ServerSignature Off
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php[\s?] [NC]
   RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L]
 
-  # Serve clean /sitemap.xml via dynamic sitemap generator
+  # Dynamic SEO endpoints
   RewriteRule ^sitemap\.xml$ sitemap.xml.php [L]
+  RewriteRule ^robots\.txt$ robots.txt.php [L]
 
   # Dynamic routing for future divisions added to config/divisions.php (5th, 6th, etc.)
   RewriteCond %{REQUEST_FILENAME} !-f
@@ -25,11 +29,17 @@ ServerSignature Off
   RewriteRule ^([a-z0-9-]+)/?$ businesses/division.php?slug=$1 [L,QSA]
 </IfModule>
 
-# Custom 404 Handler
+# Custom 404 Handler (adjust path if installed in a subfolder)
 ErrorDocument 404 /404.php
 
-# Protect Sensitive Files in Apache 2.4+
-<FilesMatch "^(\.env|\.env\.example|\.htaccess|router\.php|PRODUCT\.md|DESIGN\.md)$">
+# Protect Sensitive & Development Files in Apache 2.4+
+<FilesMatch "^(\.env|\.env\.example|\.htaccess|\.gitignore|router\.php|PRODUCT\.md|DESIGN\.md|DEPLOYMENT\.md|README\.md)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.(pdf|webp\.json)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -60,4 +70,6 @@ ErrorDocument 404 /404.php
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Uncomment on live HTTPS domain once SSL is confirmed:
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>

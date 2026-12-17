@@ -60,23 +60,36 @@ html.intro-pending .brand-intro,
 
 .brand-intro__emblem {
   position: relative;
-  width: clamp(160px, 24vw, 245px);
-  margin-bottom: 1.25rem;
+  width: clamp(190px, 28vw, 280px);
+  min-height: 155px;
+  margin-bottom: 1.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .brand-intro__svg {
-  width: 100%;
+  width: 78%;
   height: auto;
 }
 
-.brand-intro__wordmark-wrap {
-  width: clamp(180px, 28vw, 285px);
-  margin-bottom: 1.75rem;
+.brand-intro__original-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-white);
+  padding: 0.75rem 1.25rem;
+  border: 1px solid rgba(11, 56, 42, 0.08);
+  box-shadow: 0 10px 28px rgba(11, 56, 42, 0.05);
+  opacity: 0;
 }
 
-.brand-intro__wordmark-img {
+.brand-intro__original-img {
   width: 100%;
-  height: auto;
+  max-height: 145px;
+  object-fit: contain;
 }
 
 .brand-intro__parent-lockup {
@@ -150,6 +163,12 @@ html.intro-pending .brand-intro,
   overflow: hidden;
 }
 
+.hero-chapter__media > picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .hero-chapter__img {
   width: 100%;
   height: 100%;
@@ -163,8 +182,23 @@ html.intro-pending .brand-intro,
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(11, 56, 42, 0.93) 0%, rgba(17, 26, 22, 0.78) 48%, rgba(17, 26, 22, 0.36) 100%),
-    linear-gradient(180deg, rgba(17, 26, 22, 0.48) 0%, rgba(11, 56, 42, 0.15) 45%, rgba(17, 26, 22, 0.90) 100%);
+    linear-gradient(90deg, rgba(11, 56, 42, 0.90) 0%, rgba(17, 26, 22, 0.74) 48%, rgba(17, 26, 22, 0.30) 100%),
+    linear-gradient(180deg, rgba(17, 26, 22, 0.38) 0%, rgba(11, 56, 42, 0.12) 45%, rgba(17, 26, 22, 0.88) 100%);
+}
+
+@media (max-width: 767px) {
+  .hero-chapter__img {
+    object-position: 62% 28%;
+  }
+  .hero-chapter__scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(17, 26, 22, 0.24) 0%,
+      rgba(11, 56, 42, 0.48) 38%,
+      rgba(11, 56, 42, 0.88) 65%,
+      rgba(17, 26, 22, 0.96) 100%
+    );
+  }
 }
 
 .hero-chapter__content {
@@ -578,9 +612,24 @@ html.intro-pending .brand-intro,
 
 .division-band__frame {
   position: relative;
+  margin: 0;
   border: 1px solid var(--border-gold);
   overflow: hidden;
   background: var(--color-obsidian);
+}
+
+.division-band__caption {
+  padding: 0.65rem 0.95rem;
+  font-size: 0.78rem;
+  color: var(--text-on-dark-muted);
+  background: rgba(17, 26, 22, 0.94);
+  border-top: 1px solid var(--border-dark);
+}
+
+.division-band--ivory .division-band__caption {
+  color: var(--text-on-light-muted);
+  background: var(--color-white);
+  border-top: 1px solid var(--border-light);
 }
 
 .division-band__img {
@@ -607,6 +656,12 @@ html.intro-pending .brand-intro,
   border: 1px solid rgba(217, 165, 32, 0.38);
   background: var(--color-obsidian);
   overflow: hidden;
+}
+
+.specimen-tile > picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .specimen-tile--wide {
@@ -1076,6 +1131,10 @@ html.intro-pending .brand-intro,
   transition: background-color var(--dur-fast) ease;
 }
 
+.workflow-stage--text-only {
+  grid-template-columns: 90px 1fr;
+}
+
 .workflow-stage:hover {
   background: rgba(23, 103, 71, 0.14);
 }
@@ -1104,6 +1163,12 @@ html.intro-pending .brand-intro,
   overflow: hidden;
   aspect-ratio: 16 / 9;
   background: var(--color-obsidian-elevated);
+}
+
+.workflow-stage__thumb > picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .workflow-stage__thumb img {
@@ -1295,6 +1360,14 @@ html.intro-pending .brand-intro,
   overflow: hidden;
 }
 
+.convergence-panel > picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
 .convergence-panel__bg {
   position: absolute;
   inset: 0;
@@ -1308,6 +1381,7 @@ html.intro-pending .brand-intro,
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: linear-gradient(180deg, rgba(11, 56, 42, 0.25) 0%, rgba(17, 26, 22, 0.92) 92%);
 }
 

@@ -13,9 +13,10 @@ public_html/ (or domain document root)
 ├── index.php                     # Homepage (Brand intro + 8 storytelling chapters)
 ├── about.php                     # Group overview page
 ├── contact.php                   # Corporate contact & routed enquiry page
+├── privacy.php                   # Corporate privacy & enquiry notice
 ├── 404.php                       # Custom 404 error page
 ├── sitemap.xml.php               # Dynamic XML sitemap (served at /sitemap.xml via .htaccess)
-├── robots.txt                    # Crawler directives
+├── robots.txt.php                # Dynamic crawler directives (served at /robots.txt via .htaccess)
 ├── api/
 │   └── enquiry.php               # Validated enquiry handler (CSRF, rate limit, honeypot, SMTP, PDO)
 ├── businesses/
@@ -45,11 +46,10 @@ public_html/ (or domain document root)
 │   ├── fonts/                    # Self-hosted Manrope & DM Sans .woff2 font subsets
 │   ├── images/                   # Brand marks, hero, divisions, genuine Mysuru electronics, process & certificate assets
 │   └── js/                       # Self-hosted GSAP + ScrollTrigger, intro.js, navigation.js, storytelling.js, forms.js
-└── uploads/
-    └── enquiry-logs/             # Automatic fallback JSONL log if SMTP is temporarily unconfigured (protected by .htaccess)
+└── ../saadhana-enquiry-logs/     # Optional JSONL fallback outside web root when ENQUIRY_LOG_UNSENT_LOCAL=true (never inside public_html)
 ```
 
-*(Note: Exclude development-only files `.gsd/`, `.impeccable/`, `PRODUCT.md`, `DESIGN.md`, and `router.php` when uploading to production public_html, or retain `.htaccess` protections.)*
+*(Note: Exclude development-only files `.gsd/`, `.impeccable/`, `PRODUCT.md`, `DESIGN.md`, `router.php`, `*.webp.json`, and root `*.pdf` reports when uploading to production public_html, and retain `.htaccess` protections.)*
 
 ---
 
@@ -97,8 +97,8 @@ public_html/ (or domain document root)
    SMTP_FROM_EMAIL=enquiries@yourdomain.com
    SMTP_FROM_NAME="Shree Saadhana Group"
    ```
-   *(For port `587` STARTTLS, set `SMTP_PORT=587` and `SMTP_ENCRYPTION=tls`.)*
-3. Confirm outbound port 465/587 access is permitted by your hosting plan. If `SMTP_ENABLED=false` or credentials are incomplete, `api/enquiry.php` honestly reports `smtp_unconfigured` rather than fabricating delivery confirmation.
+   *(For port `587` STARTTLS, set `SMTP_PORT=587` and `SMTP_ENCRYPTION=tls`. Leave `SMTP_ALLOW_SELF_SIGNED=false` in production unless your shared host uses a mismatched mail-server hostname certificate.)*
+3. Confirm outbound port 465/587 access is permitted by your hosting plan. If `SMTP_ENABLED=false` or credentials are incomplete, `api/enquiry.php` stays honest about unconfigured mail delivery rather than fabricating confirmation. If you want unsent fallback logging while configuring SMTP, set `ENQUIRY_LOG_UNSENT_LOCAL=true` and point `ENQUIRY_LOG_DIR` to an absolute path **outside** `public_html`.
 
 ---
 
@@ -118,7 +118,7 @@ Open `config/divisions.php` and append a new array entry keyed by the desired UR
 
 - [ ] Confirm HTTPS redirect and clean URLs (`/electronics-manufacturing/`, `/education/`, `/construction-development/`, `/hospitality/`).
 - [ ] Verify `.env`, `/config/config.php`, `/database/schema.sql`, and `/uploads/` return `403 Forbidden` over HTTP.
-- [ ] Verify `/non-existent-test-url` returns HTTP `404` with the corporate recovery page.
+- [ ] Verify `/non-existent-test-url` returns HTTP `404` with the corporate recovery page, and `/privacy.php` loads cleanly.
 - [ ] Test the Opening Brand Intro on a fresh incognito session, test **Skip Intro**, reload to confirm session-skip works, and verify `prefers-reduced-motion` disables blocking animations.
 - [ ] Submit a live test enquiry on `/contact.php` and verify both SMTP email inbox receipt and `enquiries` table row insertion in phpMyAdmin.
 - [ ] Inspect `/sitemap.xml` and `/robots.txt`.

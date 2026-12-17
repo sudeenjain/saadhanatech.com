@@ -30,10 +30,13 @@ $currentPath = current_path();
   <meta property="og:image" content="<?= e($pageOgImage) ?>">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0B382A">
-  <link rel="icon" type="image/png" href="<?= e(asset('/assets/images/brand/saadhana-symbol.png')) ?>">
+  <link rel="icon" type="image/png" sizes="32x32" href="<?= e(asset('/assets/images/brand/favicon-32x32.png')) ?>">
+  <link rel="icon" type="image/png" sizes="16x16" href="<?= e(asset('/assets/images/brand/favicon-16x16.png')) ?>">
+  <link rel="icon" type="image/png" sizes="192x192" href="<?= e(asset('/assets/images/brand/android-chrome-192x192.png')) ?>">
+  <link rel="apple-touch-icon" sizes="180x180" href="<?= e(asset('/assets/images/brand/apple-touch-icon.png')) ?>">
 
   <?php if (!empty($preloadHero)): ?>
-    <link rel="preload" as="image" href="<?= e(asset('/assets/images/hero/hero-campus.webp')) ?>" type="image/webp">
+    <link rel="preload" as="image" href="<?= e(asset('/assets/images/hero/hero-campus.webp')) ?>" imagesrcset="<?= e(asset('/assets/images/hero/hero-campus-960.webp')) ?> 960w, <?= e(asset('/assets/images/hero/hero-campus.webp')) ?> 1344w" imagesizes="100vw" type="image/webp">
   <?php endif; ?>
 
   <link rel="stylesheet" href="<?= e(asset('/assets/css/fonts.css')) ?>">
@@ -43,11 +46,11 @@ $currentPath = current_path();
   <link rel="stylesheet" href="<?= e(asset('/assets/css/pages.css')) ?>">
 
   <?php if (!empty($extraJsonLd)): ?>
-    <script type="application/ld+json"><?= $extraJsonLd ?></script>
+    <script type="application/ld+json" nonce="<?= e(csp_nonce()) ?>"><?= $extraJsonLd ?></script>
   <?php endif; ?>
 
   <?php if ($showIntro): ?>
-    <script>
+    <script nonce="<?= e(csp_nonce()) ?>">
       (function () {
         try {
           var seen = sessionStorage.getItem('saadhana_intro_seen') === '1';
